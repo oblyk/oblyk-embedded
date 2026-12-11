@@ -242,7 +242,13 @@
     pushFilter({ type: 'spray_wall_hold', value: hold.id, text: t('sprayWallRoute.filters.hold'), hold })
   }
 
-  // SCROLL (the left side is the scroll container, on desktop and mobile)
+  // SCROLL
+  // Desktop: the panel scrolls inside its card (rounded corners and margins always visible)
+  // Mobile: the left side scrolls (the panel slides over the viewer)
+  function scrollContainer () {
+    return mobile.value ? leftSide.value : panel.value?.$el
+  }
+
   function initialPanelScroll () {
     if (!mobile.value || !leftSide.value) {
       return 0
@@ -254,11 +260,12 @@
   }
 
   function scrollPanelTo (top, behavior = 'smooth') {
-    leftSide.value?.scrollTo({ top, behavior })
+    scrollContainer()?.scrollTo({ top, behavior })
   }
 
   function scrollToListTop () {
-    if (leftSide.value && leftSide.value.scrollTop > initialPanelScroll()) {
+    const container = scrollContainer()
+    if (container && container.scrollTop > initialPanelScroll()) {
       scrollPanelTo(initialPanelScroll())
     }
   }
@@ -268,12 +275,13 @@
   }
 
   function onTabChange (tab) {
-    if (!leftSide.value) {
+    const container = scrollContainer()
+    if (!container) {
       return
     }
     if (tab === 'route-info') {
       // Keep the list position, and show the route info with the spray wall visible above (mobile)
-      listScrollTop = leftSide.value.scrollTop
+      listScrollTop = container.scrollTop
       scrollPanelTo(initialPanelScroll(), 'instant')
     } else {
       nextTick(() => scrollPanelTo(listScrollTop, 'instant'))
@@ -323,8 +331,13 @@ $mobile-top-gap: 60px;
     max-width: 100%;
     height: 100vh;
     padding: 8px;
-    overflow-y: auto;
-    scrollbar-width: none;
+    overflow: hidden;
+    // Desktop: the panel is a card of the page height, its content scrolls inside
+    > .spray-wall-routes-panel {
+      height: 100%;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
   }
   .embedded-spray-wall-mobile-spacer {
     display: none;
@@ -378,10 +391,14 @@ $mobile-top-gap: 60px;
       width: 100%;
       height: calc(100svh - #{$mobile-top-gap});
       padding: 0;
+      overflow-y: auto;
+      scrollbar-width: none;
       overscroll-behavior: contain;
       // Transparent area above the panel lets gestures go to the viewer
       pointer-events: none;
       > .spray-wall-routes-panel {
+        height: auto;
+        overflow: visible;
         pointer-events: auto;
       }
     }

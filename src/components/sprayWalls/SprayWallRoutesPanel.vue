@@ -75,7 +75,7 @@
     </div>
 
     <!-- ROUTE INFO -->
-    <div v-if="tab === 'route-info'" class="pt-1">
+    <div v-if="tab === 'route-info'" class="spray-wall-routes-panel-info">
       <spray-wall-route-info
         :loading="loadingRoute"
         :spray-wall="sprayWall"
@@ -175,7 +175,8 @@
 <style lang="scss">
 .spray-wall-routes-panel {
   min-height: 100%;
-  padding: 8px;
+  // No top padding: the sticky header carries it, so it stays at the same place when the panel scrolls inside itself
+  padding: 0 8px 8px;
   border-radius: 15px;
   h1 {
     font-size: 1.2rem;
@@ -184,8 +185,12 @@
   .spray-wall-routes-panel-header {
     position: sticky;
     top: 0;
+    padding-top: 8px;
     z-index: 2;
     background: rgb(var(--v-theme-surface));
+  }
+  .spray-wall-routes-panel-info {
+    padding-top: 12px;
   }
   .spray-wall-routes-panel-handle,
   .spray-wall-routes-panel-collapse {
@@ -197,7 +202,14 @@
 @media (max-width: 800px) {
   .spray-wall-routes-panel {
     min-height: calc(100svh - var(--spray-wall-mobile-top-gap, 0px));
+    padding-top: 8px;
     border-radius: 15px 15px 0 0;
+    .spray-wall-routes-panel-header {
+      padding-top: 0;
+    }
+    .spray-wall-routes-panel-info {
+      padding-top: 4px;
+    }
     .spray-wall-routes-panel-handle {
       display: flex;
       justify-content: center;
