@@ -88,6 +88,21 @@ export default {
       part2: 'Copy the link below, open it on your pad, and lock your pad in kiosk mode.',
     },
   },
+  sprayWallCustomisation: {
+    title: 'Embed my spray wall',
+    titleWithName: 'Embed the spray wall "{name}"',
+    intro: 'This interface lets you create the perfect integration of your spray wall on your website, or on a tablet in your gym <cite>(kiosk mode)</cite><br>The options you choose here are not saved and will affect neither your spray wall on Oblyk nor any previous integrations you may have made with this interface.',
+    where: 'Where do you want to embed your spray wall?',
+    onMyWebSiteHint: '* Iframe mode lets you embed your spray wall on your website.',
+    onMyPadHint: '* Kiosk mode lets you display your spray wall on a tablet in your gym, next to the wall. After 1 minute without interaction, the display goes back to its initial state.',
+    iframe: {
+      part1: 'If you are happy with the preview of your spray wall, we can move on to embedding it on your website!',
+      part2: 'To embed your spray wall on your website, copy the code below and paste it on the page of your choice:',
+    },
+    padLink: {
+      part1: 'If you are happy with the preview of your spray wall, we can move on to setting it up on your tablet!',
+    },
+  },
   sprayWall: {
     loading: 'Loading spray wall ...',
     notFound: 'This spray wall does not exist or is no longer available.',

@@ -40,6 +40,7 @@ Il n'y a **pas de tests automatisés**. Pour valider une modification : `npm run
 
 - `.env` (non versionné), modèle dans `.env.example` :
   - `VITE_OBLYK_API_BASE_URL` — URL de base de l'API Oblyk (ex. `http://localhost:3000` avec l'API Rails Oblyk en local).
+  - `VITE_OBLYK_EMBEDDED_BASE_URL` — URL de base de cette application, utilisée par les pages d'intégration pour générer les URL d'iframe et de kiosque (ex. `http://localhost:4501` en local).
 - Alias `@` → `src/`.
 
 ## Structure

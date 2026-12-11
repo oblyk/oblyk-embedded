@@ -89,6 +89,21 @@ export default {
       part2: 'Copier le lien ci-dessous, ouvrez-le sur votre tablette et bloquer votre tablette en mode kiosk.',
     },
   },
+  sprayWallCustomisation: {
+    title: 'Intégrer mon spray wall',
+    titleWithName: 'Intégrer le spray wall « {name} »',
+    intro: 'Cette interface vous permet de créer la parfaite intégration de votre spray wall sur votre site internet, ou sur une tablette dans votre salle <cite>(mode kiosk)</cite><br>Les options que vous choisissez ici ne sont pas sauvegardées et n\'impacteront, ni votre spray wall sur Oblyk, ni les précédentes intégrations que vous auriez pu faire avec cette interface.',
+    where: 'Où souhaitez-vous intégrer votre spray wall ?',
+    onMyWebSiteHint: '* Le mode Iframe vous permet d\'intégrer votre spray wall à votre site internet.',
+    onMyPadHint: '* Le mode kiosk vous permet d\'afficher votre spray wall sur une tablette dans votre salle, à côté du mur. Après 1 minute sans interaction, l\'affichage revient à son état initial.',
+    iframe: {
+      part1: 'Si vous êtes satisfait de la prévisualisation de votre spray wall, alors nous pouvons passer à son intégration sur votre site internet !',
+      part2: 'Pour intégrer votre spray wall à votre site web, copiez le code ci-dessous et collez-le sur la page que vous souhaitez de votre site internet :',
+    },
+    padLink: {
+      part1: 'Si vous êtes satisfait de la prévisualisation de votre spray wall, alors nous pouvons passer à son intégration sur votre tablette !',
+    },
+  },
   sprayWall: {
     loading: 'Chargement du spray wall ...',
     notFound: 'Ce spray wall n\'existe pas ou n\'est plus disponible.',
