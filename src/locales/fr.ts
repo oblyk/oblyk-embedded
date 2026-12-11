@@ -98,6 +98,7 @@ export default {
     touchHoldToFilter: 'Touche une prise pour filtrer',
     getOnPhone: 'Retrouve "{name}" de {gym} sur ton téléphone !',
     suggestYourProblems: 'Propose tes propres blocs',
+    archived: 'Ce spray wall est archivé depuis le {date}.',
   },
   sprayWallRoute: {
     info: 'Infos',

@@ -55,6 +55,17 @@
         <spray-wall-route-filter-chips :filters="filters" :spray-wall="sprayWall" />
       </div>
 
+      <!-- Archived spray wall (drafts are not returned by the API) -->
+      <v-alert
+        v-if="statusAlert"
+        class="mx-1 mt-2"
+        :color="statusAlert.color"
+        density="compact"
+        :icon="statusAlert.icon"
+        :text="statusAlert.text"
+        variant="tonal"
+      />
+
       <spray-wall-route-list
         ref="routeList"
         :filters="filters"
@@ -75,7 +86,8 @@
 </template>
 
 <script setup>
-  import { provide, ref, useTemplateRef } from 'vue'
+  import { computed, provide, ref, useTemplateRef } from 'vue'
+  import { useI18n } from 'vue-i18n'
   import { oblykSprayWall } from '@/assets/oblyk-icons/index.js'
   import SprayWallRouteFilterBtn from '@/components/sprayWallRoutes/SprayWallRouteFilterBtn.vue'
   import SprayWallRouteFilterChips from '@/components/sprayWallRoutes/SprayWallRouteFilterChips.vue'
@@ -92,12 +104,21 @@
     filters: { type: Array, required: true },
   })
 
+  const { t, locale } = useI18n()
   const emit = defineEmits(['update:sort', 'select-route', 'tab-change', 'collapse'])
 
   const filterBtn = useTemplateRef('filterBtn')
   const tab = ref('route-list')
   const sprayWallRoute = ref(null)
   const loadingRoute = ref(false)
+
+  const statusAlert = computed(() => {
+    if (!props.sprayWall.archived_at) {
+      return null
+    }
+    const date = new Date(props.sprayWall.archived_at).toLocaleDateString(locale.value, { year: 'numeric', month: 'long', day: 'numeric' })
+    return { color: 'warning', icon: 'mdi-archive', text: t('sprayWall.archived', { date }) }
+  })
   let routeRequestId = 0
 
   provide('SprayWallRoutes:getRoute', getRoute)
