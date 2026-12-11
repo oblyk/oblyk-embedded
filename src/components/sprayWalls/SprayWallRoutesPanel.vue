@@ -55,6 +55,26 @@
         <spray-wall-route-filter-chips :filters="filters" :spray-wall="sprayWall" />
       </div>
 
+      <!-- Suggest a problem (kiosk only, not on an archived spray wall): QR code to the problem creation page on Oblyk -->
+      <div v-if="kiosk && !sprayWall.archived_at" class="px-1 pt-2">
+        <v-btn
+          block
+          color="deep-purple-accent-3"
+          variant="outlined"
+          @click="suggestDialog?.openDialog()"
+        >
+          <template #prepend>
+            <svg-icon color="currentColor" :path="oblykAddHold" :size="20" />
+          </template>
+          {{ $t('sprayWall.suggestAProblem') }}
+        </v-btn>
+        <oblyk-qr-code-dialog
+          ref="suggestDialog"
+          :message="$t('sprayWall.suggestAProblemOnPhone')"
+          :url="oblykUrl(`${sprayWall.app_path}/spray-wall-routes/new`)"
+        />
+      </div>
+
       <!-- Archived spray wall (drafts are not returned by the API) -->
       <v-alert
         v-if="statusAlert"
@@ -88,14 +108,17 @@
 <script setup>
   import { computed, provide, ref, useTemplateRef } from 'vue'
   import { useI18n } from 'vue-i18n'
-  import { oblykSprayWall } from '@/assets/oblyk-icons/index.js'
+  import { useRoute } from 'vue-router'
+  import { oblykAddHold, oblykSprayWall } from '@/assets/oblyk-icons/index.js'
   import SprayWallRouteFilterBtn from '@/components/sprayWallRoutes/SprayWallRouteFilterBtn.vue'
   import SprayWallRouteFilterChips from '@/components/sprayWallRoutes/SprayWallRouteFilterChips.vue'
   import SprayWallRouteInfo from '@/components/sprayWallRoutes/SprayWallRouteInfo.vue'
   import SprayWallRouteList from '@/components/sprayWallRoutes/SprayWallRouteList.vue'
   import SprayWallRouteSort from '@/components/sprayWallRoutes/SprayWallRouteSort.vue'
+  import OblykQrCodeDialog from '@/components/ui/OblykQrCodeDialog.vue'
   import SvgIcon from '@/components/ui/SvgIcon.vue'
   import { imageVariant } from '@/composables/useImageVariant.js'
+  import { oblykUrl } from '@/composables/useOblykUrl.js'
   import { oblykApi } from '@/services/oblykApi.js'
 
   const props = defineProps({
@@ -105,9 +128,12 @@
   })
 
   const { t, locale } = useI18n()
+  const vueRoute = useRoute()
+  const kiosk = computed(() => (vueRoute.query.mode ?? 'iframe') !== 'iframe')
   const emit = defineEmits(['update:sort', 'select-route', 'tab-change', 'collapse'])
 
   const filterBtn = useTemplateRef('filterBtn')
+  const suggestDialog = useTemplateRef('suggestDialog')
   const tab = ref('route-list')
   const sprayWallRoute = ref(null)
   const loadingRoute = ref(false)
@@ -164,6 +190,7 @@
   // Back to the initial state (kiosk idle)
   function reset () {
     filterBtn.value?.close()
+    suggestDialog.value?.closeDialog()
     if (tab.value !== 'route-list') {
       switchTab('route-list')
     }

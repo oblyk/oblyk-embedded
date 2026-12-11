@@ -14,58 +14,21 @@
       size="28"
     />
   </a>
-  <v-dialog
-    v-model="dialog"
-    max-width="400"
-    persistent
-  >
-    <v-card loading>
-      <template #loader>
-        <v-progress-linear color="#6200EA" :model-value="progressToClose" />
-      </template>
-      <v-card-title class="font-weight-medium d-flex align-center mt-1">
-        <svg-icon class="mr-2" :path="oblykLogo" size="30" />
-        Oblyk
-      </v-card-title>
-      <v-card-text class="py-1">
-        <p class="text-center font-weight-medium">
-          {{ message ?? $t('getGymOnPhone', { name: title }) }}
-        </p>
-        <div class="d-flex justify-center">
-          <div class="border rounded-lg pa-5 pb-4 text-center bg-white">
-            <qrcode-vue size="200" :value="absoluteUrl" />
-          </div>
-        </div>
-        <p class="text-center">
-          <v-chip
-            v-for="feature in features ?? defaultFeatures"
-            :key="feature.text"
-            class="ma-1"
-            :prepend-icon="feature.icon"
-          >
-            {{ feature.text }}
-          </v-chip>
-        </p>
-      </v-card-text>
-      <v-card-actions>
-        <v-btn
-          class="font-weight-medium"
-          :text="$t('actions.close')"
-          variant="text"
-          @click="closeDialog"
-        />
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+  <oblyk-qr-code-dialog
+    ref="qrCodeDialog"
+    :features="features ?? defaultFeatures"
+    :message="message ?? $t('getGymOnPhone', { name: title })"
+    :url="absoluteUrl"
+  />
 </template>
 
 <script setup>
-  import QrcodeVue from 'qrcode.vue'
-  import { computed, onBeforeUnmount, ref } from 'vue'
+  import { computed, useTemplateRef } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { useRoute } from 'vue-router'
   import { oblykLogo } from '@/assets/oblyk-icons/index.js'
   import OblykLogoName from '@/components/ui/OblykLogoName.vue'
+  import OblykQrCodeDialog from '@/components/ui/OblykQrCodeDialog.vue'
   import SvgIcon from '@/components/ui/SvgIcon.vue'
   import { oblykUrl } from '@/composables/useOblykUrl.js'
 
@@ -93,28 +56,15 @@
   const mode = computed(() => route.query.mode ?? 'iframe')
   const absoluteUrl = computed(() => oblykUrl(props.url))
 
-  const dialog = ref(false)
-  const progressToClose = ref(100)
-  let progressInterval = null
+  const qrCodeDialog = useTemplateRef('qrCodeDialog')
 
   function openDialog () {
-    clearInterval(progressInterval)
-    progressToClose.value = 100
-    dialog.value = true
-    progressInterval = setInterval(() => {
-      progressToClose.value -= 1
-      if (progressToClose.value <= 0) {
-        closeDialog()
-      }
-    }, 150)
+    qrCodeDialog.value?.openDialog()
   }
 
   function closeDialog () {
-    clearInterval(progressInterval)
-    dialog.value = false
+    qrCodeDialog.value?.closeDialog()
   }
-
-  onBeforeUnmount(() => clearInterval(progressInterval))
 
   defineExpose({ openDialog, closeDialog })
 </script>

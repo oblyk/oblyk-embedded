@@ -1,4 +1,3 @@
-# Project Rules
 
 
 <!-- Source: .ruler/AGENTS.md -->
@@ -60,7 +59,7 @@ src/
     gyms/                 GymSpacesAndRoutes (panneau gauche), GymThreeD (salle en 3D)
     gymSpaces/            liste, plan 2D (Leaflet), 3D d'un espace, sélecteur
     gymRoutes/            liste, tri, fiche, photo, vidéos, cotation…
-    gymSectors/, videos/ (OblykVideo), ui/ (logo, SvgIcon, OblykPoweredBy, bouton « Voir sur Oblyk »…)
+    gymSectors/, videos/ (OblykVideo), ui/ (logo, SvgIcon, OblykPoweredBy, OblykQrCodeDialog, bouton « Voir sur Oblyk »…)
     sprayWalls/           SprayWallRoutesPanel (panneau gauche : liste / fiche), SprayWallRouteViewer (photo + SVG + pan/zoom)
     sprayWallRoutes/      liste paginée, ligne, miniature SVG, tri, filtres (dialogue + chips), fiche d'un bloc
   composables/
@@ -127,6 +126,7 @@ Lus dans `gym.vue` et `spray-wall.vue` (via `useEmbeddedStyle` pour le spray wal
 - **Mobile (≤ 800 px)** : viewer plein écran en fond, photo calée en haut ; la liste défile par-dessus (conteneur de défilement fixe, à 60 px du haut : `MOBILE_TOP_GAP` / `$mobile-top-gap`, à garder synchronisés). Elle démarre à mi-écran et ne descend jamais plus bas que le bas de la photo (au plus 90 % de l'écran) ; cette limite suit le zoom du viewer (événement `picture-bottom`).
 - Viewer : clic sur une prise → filtre `spray_wall_hold` ; nouveau clic sur la même prise ou clic dans le vide → filtre retiré. `panzoom` et `ResizeObserver` sont libérés au démontage.
 - Logo Oblyk (`OblykPoweredBy`) : lien en iframe, dialogue QR en kiosque, avec message et chips propres au spray wall. Sur mobile, icône seule en haut à gauche, et logo + nom en fin de liste (même dialogue).
+- Bouton « Proposer un bloc » au-dessus de la liste, en kiosque uniquement (masqué en iframe et si archivé) : dialogue QR code vers la page de création d'un bloc sur Oblyk (`{app_path}/spray-wall-routes/new`). Les dialogues QR passent par `OblykQrCodeDialog` (`components/ui/`, aussi utilisé par `OblykPoweredBy`).
 - Alerte quand le spray wall est archivé ; pas de gestion du brouillon (l'API ne renvoie pas les brouillons).
 
 ### Vidéos (`OblykVideo`, partagé avec la page salle)
@@ -152,6 +152,5 @@ Lus dans `gym.vue` et `spray-wall.vue` (via `useEmbeddedStyle` pour le spray wal
 - `src/pages/index.vue` contient du texte français en dur (non traduit).
 - `gym.vue` n'utilise pas encore les composables extraits pour le spray wall (`useEmbeddedStyle`, `useAutoReload`, `OblykPoweredBy`) et son QR code kiosque encode un `app_path` relatif : à reprendre dans un projet dédié.
 - `useImageVariant.js` renvoie `/svg/user-default-avatar.svg` pour un utilisateur sans avatar, mais ce fichier n'existe pas dans `public/svg/`.
-- Plan et avancement de la page spray wall : `SPRAY_WALL.md` à la racine.
 - Instructions agents : la source est `.ruler/AGENTS.md` (dossier ignoré par git). `npm run mcp` (ruler, Node 22 requis) régénère `AGENTS.md` (racine, versionné) et `.trae/rules/project_rules.md`, et configure le serveur MCP Vuetify (`https://mcp.vuetifyjs.com/mcp`). Pas de `CLAUDE.md` : Claude Code lit `AGENTS.md` directement (agent `claude` de ruler redirigé vers `AGENTS.md` dans `.ruler/ruler.toml`, conservé pour `.mcp.json`). Ne pas créer de `CLAUDE.md` ni de `CLAUDE.local.md`, sinon `AGENTS.md` n'est plus lu. Ne pas modifier `AGENTS.md` à la racine à la main : il est écrasé à chaque exécution.
 - Ne pas committer `.env`, `dist/`, `graphify-out/`.

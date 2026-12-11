@@ -113,6 +113,8 @@ export default {
     touchHoldToFilter: 'Touche une prise pour filtrer',
     getOnPhone: 'Retrouve "{name}" de {gym} sur ton téléphone !',
     suggestYourProblems: 'Propose tes propres blocs',
+    suggestAProblem: 'Proposer un bloc',
+    suggestAProblemOnPhone: 'Scanne le QR code et propose ton bloc !',
     archived: 'Ce spray wall est archivé depuis le {date}.',
   },
   sprayWallRoute: {

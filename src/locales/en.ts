@@ -112,6 +112,8 @@ export default {
     touchHoldToFilter: 'Tap a hold to filter',
     getOnPhone: 'Find "{name}" from {gym} on your phone!',
     suggestYourProblems: 'Suggest your own problems',
+    suggestAProblem: 'Suggest a problem',
+    suggestAProblemOnPhone: 'Scan the QR code and suggest your problem!',
     archived: 'This spray wall has been archived since {date}.',
   },
   sprayWallRoute: {
