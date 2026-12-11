@@ -1,12 +1,29 @@
 <template>
   <div
     class="oblyk-video rounded-lg"
+    :style="{ aspectRatio }"
   >
+    <!-- Blurred thumbnail behind the video: fills the empty sides (portrait videos) and keeps the white controls readable -->
+    <!-- (shown once the thumbnail is loaded; until then, light semi-transparent grey background) -->
+    <div
+      v-if="video.thumbnail_url"
+      class="oblyk-video-backdrop"
+      :class="{ '--loaded': thumbnailLoaded }"
+      :style="{ backgroundImage: `url('${video.thumbnail_url}')` }"
+    />
     <v-img
       v-if="thumbnail"
+      class="oblyk-video-thumbnail"
       :src="video.thumbnail_url"
-      :style="`aspect-ratio: ${aspectRatio}`"
-    />
+      @error="thumbnailLoaded = true"
+      @load="onThumbnailLoad"
+    >
+      <template #placeholder>
+        <div class="d-flex align-center justify-center fill-height">
+          <v-progress-circular color="grey" indeterminate />
+        </div>
+      </template>
+    </v-img>
     <video
       ref="videoPlayer"
       class="oblyk-video-player"
@@ -16,12 +33,14 @@
       playsinline
       :poster="thumbnail ? null : video.thumbnail_url"
       preload="none"
-      :style="`aspect-ratio: ${aspectRatio}`"
       @canplay="loading = false"
       @click="pauseVideo"
+      @durationchange="onDurationChange"
       @ended="endedVideo"
+      @loadedmetadata="onVideoMetadata"
       @timeupdate="timeUpdate"
       @waiting="loading = true"
+      @webkitendfullscreen="fullScreen = false"
     >
       <source
         :src="video.oblyk_video.path"
@@ -33,7 +52,7 @@
     </video>
     <v-slide-y-transition>
       <div
-        v-if="!play || ended"
+        v-if="(!play || ended) && (thumbnailLoaded || !thumbnail)"
         class="oblyk-video-middle-container"
       >
         <v-btn
@@ -111,7 +130,7 @@
 </template>
 
 <script setup>
-  import { onMounted, ref, useTemplateRef } from 'vue'
+  import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
   import AnimateOblykLogo from '@/components/ui/AnimateOblykLogo.vue'
 
   const props = defineProps({ video: Object, rounded: Boolean })
@@ -127,9 +146,16 @@
   const videoPlayer = useTemplateRef('videoPlayer')
   const workInProgress = ref(false)
   const aspectRatio = ref('4 / 3')
+  let hasMetadataRatio = false
+  const thumbnailLoaded = ref(!props.video.thumbnail_url)
 
   onMounted(() => {
     initVideoPlayer()
+    document.addEventListener('fullscreenchange', onFullscreenChange)
+  })
+
+  onBeforeUnmount(() => {
+    document.removeEventListener('fullscreenchange', onFullscreenChange)
   })
 
   function initVideoPlayer () {
@@ -143,11 +169,43 @@
       } else {
         const ratio = props.video.video_metadata.width / props.video.video_metadata.height
         aspectRatio.value = [ratio, '1'].join(' / ')
+        hasMetadataRatio = true
       }
       if (props.video.video_metadata.duration !== undefined) {
         duration.value = props.video.video_metadata.duration
       }
     }
+  }
+
+  // No dimensions in the metadata: use the real size of the thumbnail, then of the video
+  function setRatioFromSize (width, height) {
+    if (!hasMetadataRatio && width > 0 && height > 0) {
+      aspectRatio.value = `${width} / ${height}`
+    }
+  }
+
+  function onThumbnailLoad () {
+    thumbnailLoaded.value = true
+    const image = new Image()
+    image.addEventListener('load', () => setRatioFromSize(image.naturalWidth, image.naturalHeight))
+    image.src = props.video.thumbnail_url
+  }
+
+  function onVideoMetadata () {
+    setRatioFromSize(videoPlayer.value.videoWidth, videoPlayer.value.videoHeight)
+  }
+
+  // Duration not always in the metadata: take it from the video once loaded (needed by the progress bar)
+  function onDurationChange () {
+    const videoDuration = videoPlayer.value.duration
+    if (Number.isFinite(videoDuration) && videoDuration > 0) {
+      duration.value = videoDuration
+    }
+  }
+
+  // Native controls only while the video is really in full screen
+  function onFullscreenChange () {
+    fullScreen.value = document.fullscreenElement === videoPlayer.value
   }
 
   function playVideo () {
@@ -172,8 +230,20 @@
   }
 
   function fullScreenVideo () {
-    videoPlayer.value.requestFullscreen()
-    fullScreen.value = true
+    const player = videoPlayer.value
+    if (player.requestFullscreen) {
+      player.requestFullscreen()
+        .then(() => {
+          fullScreen.value = true
+        })
+        .catch(() => {
+          fullScreen.value = false
+        })
+    } else if (player.webkitEnterFullscreen) {
+      // iPhone: native full screen player only
+      fullScreen.value = true
+      player.webkitEnterFullscreen()
+    }
   }
 
   function timeUpdate () {
@@ -193,17 +263,47 @@
 .oblyk-video {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+  width: 100%;
+  // Portrait videos: limited height, the blurred backdrop fills the sides
+  max-height: min(70vh, 560px);
+  // Before the blurred thumbnail: slightly darkens white (light theme), slightly lightens black (dark theme)
+  background-color: rgba(128, 128, 128, 0.2);
+  color: white;
+  .oblyk-video-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-position: center;
+    background-size: cover;
+    filter: blur(28px) brightness(0.55) saturate(1.3);
+    transform: scale(1.3);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    &.--loaded {
+      opacity: 1;
+    }
+  }
+  .oblyk-video-thumbnail,
   .oblyk-video-player {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    max-height: calc(100vh - 130px);
+    height: 100%;
+  }
+  .oblyk-video-player {
+    object-fit: contain;
   }
   .oblyk-video-middle-container {
-    text-align: center;
     position: absolute;
-    top: calc(50% - 24px);
+    top: 50%;
     width: 100%;
-    .oblyk-video-play-btn, .oblyk-video-replay-btn {
-      background-color: rgba(0,0,0,0.5);
+    text-align: center;
+    transform: translateY(-50%);
+    .oblyk-video-play-btn,
+    .oblyk-video-replay-btn {
+      background-color: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(6px);
     }
   }
   .oblyk-video-info {
@@ -224,7 +324,13 @@
     position: absolute;
     bottom: 0;
     width: 100%;
-    padding: 0 5px 5px;
+    padding: 24px 5px 5px;
+    // Keeps the white icons readable on light images
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent);
+    pointer-events: none;
+    > * {
+      pointer-events: auto;
+    }
   }
   .video-progress-container {
     position: absolute;
@@ -234,11 +340,8 @@
     .video-progress-bar {
       border-radius: 2px;
       height: 3px;
-      background-color: #6200EA;
+      background-color: rgba(209, 196, 233, 0.7); // #D1C4E9, semi-transparent
     }
-  }
-  video {
-    margin-bottom: -8px;
   }
 }
 </style>

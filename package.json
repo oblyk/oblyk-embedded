@@ -11,13 +11,14 @@
     "type-check": "vue-tsc --build --force",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
-    "mcp": "ruler apply",
+    "mcp": "ruler apply --no-backup",
     "mcp:revert": "ruler revert"
   },
   "dependencies": {
     "@fontsource/roboto": "^5.2.10",
     "@mdi/font": "7.4.47",
     "jsona": "^1.14.0",
+    "panzoom": "^9.4.4",
     "pinia": "^3.0.4",
     "qrcode.vue": "^3.8.1",
     "three": "^0.183.2",
