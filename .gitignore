@@ -96,3 +96,18 @@ sw.*
 # Deployment
 config/deploy/next.rb
 config/deploy/production.rb
+
+
+# START Ruler Generated Files
+/.mcp.json
+/.mcp.json.bak
+/.trae/rules/project_rules.md
+/.trae/rules/project_rules.md.bak
+/.vscode/mcp.json
+/.vscode/mcp.json.bak
+/AGENTS.md
+/AGENTS.md.bak
+/CLAUDE.md
+/CLAUDE.md.bak
+graphify-out
+# END Ruler Generated Files
