@@ -228,7 +228,8 @@
 // SMARTPHONE
 @media (max-width: 800px) {
   .spray-wall-routes-panel {
-    min-height: calc(100svh - var(--spray-wall-mobile-top-gap, 0px));
+    // At least the height of the scroll container (fixed, from $mobile-top-gap to the bottom of the screen)
+    min-height: 100%;
     padding-top: 8px;
     border-radius: 15px 15px 0 0;
     .spray-wall-routes-panel-header {

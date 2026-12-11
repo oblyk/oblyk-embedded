@@ -373,7 +373,6 @@ $mobile-top-gap: 60px;
 // SMARTPHONE
 @media (max-width: 800px) {
   .embedded-spray-wall {
-    --spray-wall-mobile-top-gap: #{$mobile-top-gap};
     .embedded-spray-wall-right-side {
       position: fixed;
       inset: 0;
@@ -385,11 +384,13 @@ $mobile-top-gap: 60px;
       }
     }
     .embedded-spray-wall-left-side {
+      // Height given by inset (not 100svh/100vh): mobile browsers disagree on viewport units
+      // with their toolbars (Firefox Android stopped the list above the bottom of the screen)
       position: fixed;
       inset: $mobile-top-gap 0 0 0;
       z-index: 2;
       width: 100%;
-      height: calc(100svh - #{$mobile-top-gap});
+      height: auto;
       padding: 0;
       overflow-y: auto;
       scrollbar-width: none;
